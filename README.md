@@ -192,21 +192,35 @@ Resposta `400 Bad Request` (conflito de horário):
 
 ```
 reserva_lab/
+├── README.md
 ├── backend/
 │   ├── manage.py
 │   ├── requirements.txt
-│   └── reservas/
+│   ├── config/                    
+│   └── reservas/                  
 │       ├── models.py
-│       ├── serializers.py
+│       ├── serializers.py        
 │       ├── views.py
 │       ├── urls.py
 │       ├── tests.py
-│       └── fixtures/laboratorios.json
+│       ├── admin.py
+│       ├── fixtures/              
+│       └── migrations/
 └── frontend/
     ├── app/
-    │   ├── layout.js
-    │   ├── page.js
-    │   └── laboratorios/[id]/page.js
+    │   ├── layout.js             
+    │   ├── page.js                
+    │   ├── loading.js / error.js / not-found.js
+    │   ├── laboratorios/[id]/
+    │   │   ├── page.js          
+    │   │   └── editar/page.js     
+    │   └── reservas/
+    │       ├── actions.js         
+    │       └── nova/page.js      
     ├── components/
+    │   ├── ReservaForm.js
+    │   └── BotaoExcluir.js
     └── lib/
+        ├── api.js                 
+        └── formatos.js           
 ```
