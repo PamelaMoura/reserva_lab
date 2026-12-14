@@ -1,8 +1,9 @@
-from datetime import date
-
+from datetime import date, time
 from rest_framework import serializers
 from .models import Laboratorio, Reserva
 
+ABERTURA = time(7, 30)
+FECHAMENTO = time(22, 30)
 
 class LaboratorioSerializer(serializers.ModelSerializer):
     class Meta:
@@ -49,6 +50,15 @@ class ReservaSerializer(serializers.ModelSerializer):
                 {"hora_fim": "A hora de fim deve ser posterior à hora de início."}
             )
 
+        if inicio < ABERTURA:
+            raise serializers.ValidationError(
+                {"hora_inicio": "Os laboratórios abrem às 07:30."}
+            )
+        if fim > FECHAMENTO:
+            raise serializers.ValidationError(
+                {"hora_fim": "Os laboratórios fecham às 22:30."}
+            )
+
         conflitos = Reserva.objects.filter(
             laboratorio=laboratorio,
             data=data,
@@ -65,8 +75,7 @@ class ReservaSerializer(serializers.ModelSerializer):
                 f"{conflito.hora_inicio:%H:%M} às {conflito.hora_fim:%H:%M} "
                 f"para {conflito.responsavel}."
             )
-    
-        
+
         return dados
     
     def test_bloqueia_reserva_que_engloba_outra(self):
