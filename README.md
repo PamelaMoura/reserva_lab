@@ -168,7 +168,7 @@ Resposta `201 Created`:
   "id": 1,
   "laboratorio": 1,
   "laboratorio_nome": "Lab 101 - Programação",
-  "responsavel": "Ana",
+  "responsavel": "Gustavo",
   "finalidade": "Aula de Programação",
   "data": "2026-12-20",
   "hora_inicio": "10:00:00",
