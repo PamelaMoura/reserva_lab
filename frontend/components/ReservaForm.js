@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
-function Campo({ rotulo, nome, children }) {
+function Campo({ rotulo, nome, erros, children }) {
     return (
         <div>
             <label htmlFor={nome} className="block text-sm font-medium text-slate-700">
                 {rotulo}
             </label>
             {children}
+            {erros?.[nome] && (
+                <p className="mt-1 text-sm text-red-600">{erros[nome][0]}</p>
+            )}
         </div>
     );
 }
@@ -23,15 +26,23 @@ export default function ReservaForm({
     valoresIniciais,
     textoBotao,
 }) {
+    // estado = o que a Server Action devolveu na última tentativa (null no início)
     const [estado, formAction, pendente] = useActionState(acao, null);
-    const valores = valoresIniciais;
+    const erros = estado?.erros;
+    const valores = estado?.dados ?? valoresIniciais;
 
     return (
         <form
             action={formAction}
             className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
         >
-            <Campo rotulo="Laboratório" nome="laboratorio">
+            {erros?.non_field_errors && (
+                <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                    {erros.non_field_errors[0]}
+                </div>
+            )}
+
+            <Campo rotulo="Laboratório" nome="laboratorio" erros={erros}>
                 <select
                     id="laboratorio"
                     name="laboratorio"
@@ -48,7 +59,7 @@ export default function ReservaForm({
                 </select>
             </Campo>
 
-            <Campo rotulo="Responsável" nome="responsavel">
+            <Campo rotulo="Responsável" nome="responsavel" erros={erros}>
                 <input
                     id="responsavel"
                     name="responsavel"
@@ -58,7 +69,7 @@ export default function ReservaForm({
                 />
             </Campo>
 
-            <Campo rotulo="Finalidade" nome="finalidade">
+            <Campo rotulo="Finalidade" nome="finalidade" erros={erros}>
                 <input
                     id="finalidade"
                     name="finalidade"
@@ -69,7 +80,7 @@ export default function ReservaForm({
             </Campo>
 
             <div className="grid gap-4 sm:grid-cols-3">
-                <Campo rotulo="Data" nome="data">
+                <Campo rotulo="Data" nome="data" erros={erros}>
                     <input
                         id="data"
                         name="data"
@@ -80,7 +91,7 @@ export default function ReservaForm({
                     />
                 </Campo>
 
-                <Campo rotulo="Início" nome="hora_inicio">
+                <Campo rotulo="Início" nome="hora_inicio" erros={erros}>
                     <input
                         id="hora_inicio"
                         name="hora_inicio"
@@ -91,7 +102,7 @@ export default function ReservaForm({
                     />
                 </Campo>
 
-                <Campo rotulo="Fim" nome="hora_fim">
+                <Campo rotulo="Fim" nome="hora_fim" erros={erros}>
                     <input
                         id="hora_fim"
                         name="hora_fim"
