@@ -71,3 +71,19 @@ class ReservaApiTests(APITestCase):
         outro = Laboratorio.objects.create(nome="Outro", bloco="B", capacidade=5)
         resposta = self.client.get(f"/api/reservas/?laboratorio={outro.id}")
         self.assertEqual(len(resposta.data), 0)
+        
+    def test_bloqueia_inicio_antes_da_abertura(self):
+        resposta = self.client.post("/api/reservas/", self.payload("07:00", "08:00"))
+        self.assertEqual(resposta.status_code, 400)
+        self.assertIn("hora_inicio", resposta.data)
+
+    def test_bloqueia_fim_depois_do_fechamento(self):
+        resposta = self.client.post("/api/reservas/", self.payload("22:00", "23:00"))
+        self.assertEqual(resposta.status_code, 400)
+        self.assertIn("hora_fim", resposta.data)
+
+    def test_aceita_exatamente_os_limites(self):
+        primeira = self.client.post("/api/reservas/", self.payload("07:30", "08:00"))
+        ultima = self.client.post("/api/reservas/", self.payload("22:00", "22:30"))
+        self.assertEqual(primeira.status_code, 201)
+        self.assertEqual(ultima.status_code, 201)
